@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WorxStudios" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0D0F" />
+  <title>WorxStudios</title>
+  <meta name="description" content="Workspace colaborativo minimalista com editor em blocos, contas multi-perfil, amizades, cursores ao vivo, chat de equipe, historico de edicoes e sincronizacao offline." />
+  <meta property="og:title" content="WorxStudios" />
+  <meta property="og:description" content="Workspace colaborativo minimalista com editor em blocos, contas multi-perfil, amizades, cursores ao vivo, chat de equipe, historico de edicoes e sincronizacao offline." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+</head>
+<body class="select-none">
+  <!-- MAIN APP SHELL -->
+  <div id="app" class="flex h-screen w-screen overflow-hidden">
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+
+    <!-- =======================================================================
+         1. ULTRA-COMPACT MINIMALIST SIDEBAR (232px)
+    ======================================================================== -->
+    <aside id="sidebar" class="n-bg-sidebar border-r n-border flex flex-col h-full w-[232px] shrink-0 z-40 fixed md:relative top-0 left-0 select-none">
+      <!-- Workspace Switcher -->
+      <div class="relative px-2.5 pt-2.5 pb-1">
+        <button id="workspace-btn" onclick="toggleWorkspaceMenu(event)" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg n-hover text-left transition gap-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <div id="ws-avatar" class="w-4 h-4 rounded-md n-accent-bg text-neutral-950 font-bold text-[10px] flex items-center justify-center shrink-0">N</div>
+            <span id="ws-name" class="text-[12.5px] font-semibold tracking-tight truncate">WorxStudios</span>
+            <i data-lucide="chevrons-up-down" class="w-3 h-3 n-text-muted shrink-0"></i>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <span onclick="event.stopPropagation(); createNewPage(null)" title="Nova página (Ctrl+N)" class="p-1 rounded-md n-hover n-text-sec">
+              <i data-lucide="square-pen" class="w-3 h-3"></i>
+            </span>
+            <span onclick="event.stopPropagation(); toggleSidebar(false)" title="Recolher barra (Ctrl+\)" class="p-1 rounded-md n-hover n-text-sec">
+              <i data-lucide="chevrons-left" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </button>
+
+        <!-- Workspace Dropdown Menu -->
+        <div id="workspace-menu" class="hidden absolute left-2.5 top-11 w-64 n-bg-popup n-shadow rounded-xl p-1.5 z-50 animate-pop text-[11.5px]">
+          <div class="px-2 py-1 n-text-muted font-semibold flex items-center justify-between text-[10px] tracking-wider">
+            <span>WORKSPACE ATIVO</span>
+            <span class="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-400 font-bold">PRO • WASM</span>
+          </div>
+          <div id="workspace-list" class="space-y-0.5 my-1"></div>
+          <div class="border-t n-border my-1"></div>
+          <button onclick="createWorkspacePrompt()" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg n-hover text-left">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5 n-text-sec"></i>
+            <span>Criar novo workspace</span>
+          </button>
+          <button onclick="openThemeCustomizerModal()" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg n-hover text-left">
+            <i data-lucide="palette" class="w-3.5 h-3.5 n-accent-text"></i>
+            <span>Temas & Aparência</span>
+          </button>
+          <button onclick="exportWorkspaceJSON()" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg n-hover text-left">
+            <i data-lucide="download" class="w-3.5 h-3.5 n-text-sec"></i>
+            <span>Backup Completo (JSON)</span>
+          </button>
+          <label class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg n-hover text-left cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5 n-text-sec"></i>
+            <span>Restaurar Backup JSON</span>
+            <input type="file" accept=".json,.worx,.worxpage" class="hidden" onchange="importWorkspaceJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Compact Primary Navigation -->
+      <div class="px-2.5 py-1 space-y-0.5 text-[12px] font-medium n-text-sec">
+        <button id="nav-home-btn" onclick="openHomeDashboard()" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg n-hover transition">
+          <span class="flex items-center gap-2"><i data-lucide="home" class="w-3.5 h-3.5 n-accent-text"></i> Início & Central</span>
+          <span class="text-[9.5px] px-1.5 py-0.2 rounded bg-white/5 n-text-muted">Hub</span>
+        </button>
+        <button onclick="openQuickFind()" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg n-hover transition">
+          <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Busca Rápida</span>
+          <kbd class="text-[9.5px] n-text-muted font-mono">Ctrl+K</kbd>
+        </button>
+        <button onclick="openInboxModal()" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg n-hover transition">
+          <span class="flex items-center gap-2"><i data-lucide="inbox" class="w-3.5 h-3.5"></i> Caixa de Entrada</span>
+          <span id="inbox-badge" class="text-[9.5px] px-1.5 rounded-full bg-rose-500 text-white font-semibold">3</span>
+        </button>
+      </div>
+
+      <!-- Scrollable Folders & Page Trees -->
+      <div class="flex-1 overflow-y-auto px-2.5 py-2 space-y-3.5">
+        <!-- Favoritos -->
+        <div id="favorites-section" class="hidden">
+          <div class="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider n-text-muted">Favoritos</div>
+          <div id="favorites-tree" class="space-y-0.5 mt-1"></div>
+        </div>
+
+        <!-- Pastas Personalizadas -->
+        <div>
+          <div class="group px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider n-text-muted flex items-center justify-between">
+            <span>Pastas & Coleções</span><button onclick="toggleAllFolders()" title="Recolher/expandir todas" class="ml-auto mr-1 p-0.5 rounded n-hover n-text-sec"><i data-lucide="chevrons-down-up" class="w-3 h-3"></i></button>
+            <button onclick="openCreateFolderModal()" title="Criar pasta personalizada" class="p-0.5 rounded n-hover n-text-sec transition">
+              <i data-lucide="folder-plus" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div id="folders-tree" class="space-y-1 mt-1"></div>
+        </div>
+
+        <!-- Páginas Privadas -->
+        <div>
+          <div class="group px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider n-text-muted flex items-center justify-between">
+            <span>Páginas Privadas</span>
+            <button onclick="createNewPage(null)" title="Nova página" class="p-0.5 rounded n-hover n-text-sec transition">
+              <i data-lucide="plus" class="w-3 h-3"></i>
+            </button>
+          </div>
+          <div id="private-tree" class="space-y-0.5 mt-1"></div>
+        </div>
+
+        <!-- Templates & Trash -->
+        <div class="pt-2 border-t n-border space-y-0.5 text-[12px] font-medium n-text-sec">
+          <button onclick="openTemplatesModal()" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg n-hover transition">
+            <i data-lucide="layout-template" class="w-3.5 h-3.5 text-amber-400"></i> Modelos Prontos
+          </button>
+          <button onclick="openTrashModal()" class="w-full flex items-center justify-between px-2 py-1.5 rounded-lg n-hover transition">
+            <span class="flex items-center gap-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Lixeira</span>
+            <span id="trash-count" class="text-[10px] n-text-muted">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Sidebar Footer -->
+      <div class="px-2.5 py-2 border-t n-border flex items-center justify-between gap-1 text-[11px] n-text-muted">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="db-status-text" class="truncate">IndexedDB • WASM</span>
+        </div>
+        <button onclick="openThemeCustomizerModal()" title="Temas & Cores" class="px-2 py-0.5 rounded-md border n-border n-hover n-text-sec flex items-center gap-1 shrink-0">
+          <i data-lucide="palette" class="w-3 h-3 n-accent-text"></i>
+          <span>Temas</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         MAIN WORKSPACE AREA
+    ======================================================================== -->
+    <div id="main-col" class="flex-1 flex flex-col h-full min-w-0 n-bg-main relative">
+
+      <!-- 2. ULTRA-REFINED HAIRLINE TOPBAR (42px) -->
+      <header id="top-header" class="min-h-[42px] px-3 py-1 border-b n-border flex flex-wrap items-center justify-between gap-1.5 shrink-0 z-20 select-none">
+        <!-- Left: Sidebar Toggle + Home + Breadcrumbs -->
+        <div class="flex items-center gap-1.5 min-w-0 flex-1">
+          <button id="open-sidebar-btn" onclick="toggleSidebar(true)" title="Abrir barra lateral (Ctrl+\)" class="hidden p-1 rounded-md n-hover n-text-sec shrink-0">
+            <i data-lucide="menu" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="openHomeDashboard()" title="Início & Central" class="p-1 rounded-md n-hover n-text-sec shrink-0 adhd-hide">
+            <i data-lucide="home" class="w-3.5 h-3.5"></i>
+          </button>
+          <nav id="breadcrumbs" class="flex items-center gap-1 text-xs truncate min-w-0"></nav>
+        </div>
+
+        <!-- Right: Compact Action Pills -->
+        <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+          <span id="lock-badge" class="hidden px-2 py-0.5 rounded-md text-[11px] bg-amber-500/15 text-amber-400 font-medium items-center gap-1">
+            <i data-lucide="lock" class="w-3 h-3"></i> Bloqueada
+          </span>
+
+          <!-- Toggle Formatting Ribbon -->
+          <button id="toggle-ribbon-btn" onclick="toggleFormattingRibbon()" title="Barra de Formatação Tipográfica"
+                  class="adhd-hide px-2 py-1 rounded-md text-[11px] font-medium border n-border n-hover flex items-center gap-1 transition">
+            <i data-lucide="type" class="w-3 h-3 n-accent-text"></i>
+            <span class="hidden sm:inline">Texto</span>
+          </button>
+
+          <!-- Find & Replace Ctrl+H -->
+          <button onclick="toggleFindReplaceBar()" title="Localizar e Substituir na Página (Ctrl+H)"
+                  class="adhd-hide p-1 rounded-md border n-border n-hover n-text-sec">
+            <i data-lucide="replace" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <!-- MODO TDAH -->
+          <button id="adhd-mode-btn" onclick="toggleADHDMode()" title="Modo TDAH Neurodivergente (Ctrl+Shift+A)"
+                  class="px-2 py-1 rounded-md text-[11px] font-semibold border n-border n-hover flex items-center gap-1 transition">
+            <i data-lucide="brain" class="w-3 h-3 text-amber-400"></i>
+            <span>TDAH</span>
+            <span id="adhd-state-pill" class="px-1 rounded text-[9.5px] bg-white/10 n-text-muted">OFF</span>
+          </button>
+
+          <!-- MODO FOCO ZEN -->
+          <button id="focus-mode-btn" onclick="toggleFocusMode()" title="Modo Foco Zen + Pomodoro"
+                  class="adhd-hide px-2 py-1 rounded-md text-[11px] font-medium border n-border n-hover flex items-center gap-1 transition">
+            <i data-lucide="sparkles" class="w-3 h-3 text-purple-400"></i>
+            <span class="hidden sm:inline">Foco</span>
+          </button>
+
+          <!-- ABRIR EM JANELA FLUTUANTE -->
+          <button onclick="openPageInFloatingWindow(getCurrentPage().id)" title="Abrir página atual em Janela Flutuante redimensionável"
+                  class="adhd-hide p-1 rounded-md border n-border n-hover n-text-sec">
+            <i data-lucide="picture-in-picture-2" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <!-- TEMAS -->
+          <button onclick="openThemeCustomizerModal()" title="Temas & Aparência"
+                  class="adhd-hide p-1 rounded-md border n-border n-hover n-text-sec">
+            <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <button onclick="toggleRightDrawer('comments')" title="Comentários" class="adhd-hide p-1 rounded-md n-hover n-text-sec relative">
+            <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+            <span id="comment-count-dot" class="hidden absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+          </button>
+
+          <button onclick="toggleRightDrawer('history')" title="Snapshots / Histórico" class="adhd-hide p-1 rounded-md n-hover n-text-sec">
+            <i data-lucide="history" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <button id="fav-star-btn" onclick="toggleCurrentPageFavorite()" title="Favoritar" class="adhd-hide p-1 rounded-md n-hover n-text-sec">
+            <i data-lucide="star" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <div class="relative">
+            <button onclick="togglePageMoreMenu(event)" title="Opções da Página" class="p-1 rounded-md n-hover n-text-sec">
+              <i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i>
+            </button>
+
+            <!-- ••• Compact Page Settings Menu -->
+            <div id="page-more-menu" class="hidden absolute right-0 top-8 w-64 n-bg-popup n-shadow rounded-xl p-1.5 z-50 animate-pop text-[11.5px]">
+              <div class="px-2 py-0.5 n-text-muted font-semibold text-[9.5px] uppercase tracking-wider">Tipografia da Página</div>
+              <div class="grid grid-cols-4 gap-1 p-1">
+                <button onclick="updatePageSetting('font', 'sans')" id="font-opt-sans" class="py-1 rounded-md border n-border text-center font-style-sans hover:border-blue-500">
+                  <div class="text-xs font-semibold">Ag</div><div class="text-[9px] n-text-sec">Inter</div>
+                </button>
+                <button onclick="updatePageSetting('font', 'jakarta')" id="font-opt-jakarta" class="py-1 rounded-md border n-border text-center font-style-jakarta hover:border-blue-500">
+                  <div class="text-xs font-semibold">Ag</div><div class="text-[9px] n-text-sec">Jakarta</div>
+                </button>
+                <button onclick="updatePageSetting('font', 'serif')" id="font-opt-serif" class="py-1 rounded-md border n-border text-center font-style-serif hover:border-blue-500">
+                  <div class="text-xs font-semibold">Ag</div><div class="text-[9px] n-text-sec">Serif</div>
+                </button>
+                <button onclick="updatePageSetting('font', 'mono')" id="font-opt-mono" class="py-1 rounded-md border n-border text-center font-style-mono hover:border-blue-500">
+                  <div class="text-xs font-semibold">Ag</div><div class="text-[9px] n-text-sec">Mono</div>
+                </button>
+              </div>
+
+              <div class="border-t n-border my-1"></div>
+              <div class="space-y-0.5">
+                <button onclick="togglePageSetting('smallText')" class="w-full flex items-center justify-between px-2 py-1 rounded-md n-hover">
+                  <span>Texto compacto</span>
+                  <span id="toggle-smallText" class="w-6 h-3.5 rounded-full bg-neutral-700 relative transition"><span class="dot absolute left-0.5 top-0.5 w-2.5 h-2.5 rounded-full bg-white transition"></span></span>
+                </button>
+                <button onclick="togglePageSetting('fullWidth')" class="w-full flex items-center justify-between px-2 py-1 rounded-md n-hover">
+                  <span>Largura total</span>
+                  <span id="toggle-fullWidth" class="w-6 h-3.5 rounded-full bg-neutral-700 relative transition"><span class="dot absolute left-0.5 top-0.5 w-2.5 h-2.5 rounded-full bg-white transition"></span></span>
+                </button>
+                <button onclick="togglePageSetting('locked')" class="w-full flex items-center justify-between px-2 py-1 rounded-md n-hover">
+                  <span>Bloquear edição</span>
+                  <span id="toggle-locked" class="w-6 h-3.5 rounded-full bg-neutral-700 relative transition"><span class="dot absolute left-0.5 top-0.5 w-2.5 h-2.5 rounded-full bg-white transition"></span></span>
+                </button>
+              </div>
+
+              <div class="border-t n-border my-1"></div>
+              <div class="px-2 py-0.5 n-text-muted font-semibold text-[9.5px] uppercase tracking-wider">Pasta da Página</div>
+              <div id="move-page-folder-list" class="max-h-40 overflow-y-auto mb-1 space-y-0.5"></div>
+
+              <div class="border-t n-border my-1"></div>
+              <button onclick="exportCurrentPage('markdown')" class="w-full flex items-center gap-2 px-2 py-1 rounded-md n-hover text-left">
+                <i data-lucide="file-text" class="w-3 h-3 n-text-sec"></i> Exportar Markdown (.md)
+              </button>
+              <button onclick="exportCurrentPage('html')" class="w-full flex items-center gap-2 px-2 py-1 rounded-md n-hover text-left">
+                <i data-lucide="code" class="w-3 h-3 n-text-sec"></i> Exportar HTML (.html)
+              </button>
+              <button onclick="exportCurrentPage('json')" class="w-full flex items-center gap-2 px-2 py-1 rounded-md n-hover text-left">
+                <i data-lucide="braces" class="w-3 h-3 n-text-sec"></i> Exportar JSON (.json)
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- =======================================================================
+           3. PERSISTENT COLLAPSIBLE TYPOGRAPHY & BLOCK STYLING RIBBON
+      ======================================================================== -->
+      <div id="formatting-ribbon" class="border-b n-border n-bg-sidebar/80 backdrop-blur-md px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 z-10 select-none text-[11px]">
+        <!-- Font Family Selector -->
+        <select onchange="applyRibbonFontFamily(this.value)" title="Família tipográfica do trecho selecionado"
+                class="px-2 py-1 rounded-md border n-border n-bg-main outline-none text-[11px] font-medium cursor-pointer">
+          <option value="Inter">Inter (Sans)</option>
+          <option value="Plus Jakarta Sans">Plus Jakarta</option>
+          <option value="Merriweather">Merriweather (Serif)</option>
+          <option value="Playfair Display">Playfair (Editorial)</option>
+          <option value="JetBrains Mono">JetBrains Mono</option>
+          <option value="Caveat">Caveat (Script)</option>
+        </select>
+
+        <!-- Granular Font Size Selector -->
+        <select onchange="applyRibbonFontSize(this.value)" title="Tamanho da fonte"
+                class="px-1.5 py-1 rounded-md border n-border n-bg-main outline-none text-[11px] font-mono cursor-pointer">
+          <option value="12px">12px (XS)</option>
+          <option value="14px">14px (S)</option>
+          <option value="15px" selected>15px (M)</option>
+          <option value="18px">18px (L)</option>
+          <option value="22px">22px (XL)</option>
+          <option value="28px">28px (2XL)</option>
+          <option value="32px">32px (3XL)</option>
+        </select>
+
+        <div class="w-px h-4 bg-white/10 mx-0.5 shrink-0"></div>
+
+        <!-- Inline Formatting -->
+        <button onmousedown="event.preventDefault(); execFormat('bold')" title="Negrito (Ctrl+B)" class="px-2 py-1 rounded-md n-hover font-bold">B</button>
+        <button onmousedown="event.preventDefault(); execFormat('italic')" title="Itálico (Ctrl+I)" class="px-2 py-1 rounded-md n-hover italic font-serif">I</button>
+        <button onmousedown="event.preventDefault(); execFormat('underline')" title="Sublinhado (Ctrl+U)" class="px-2 py-1 rounded-md n-hover underline">U</button>
+        <button onmousedown="event.preventDefault(); execFormat('strikeThrough')" title="Tachado" class="px-2 py-1 rounded-md n-hover line-through">S</button>
+        <button onmousedown="event.preventDefault(); wrapSelectionCode()" title="Código Inline" class="px-2 py-1 rounded-md n-hover font-mono text-rose-400">&lt;/&gt;</button>
+
+        <div class="w-px h-4 bg-white/10 mx-0.5 shrink-0"></div>
+
+        <!-- Premium Text Effects: Gradients, Wavy Underline, Neon Markers -->
+        <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('text-gradient-aurora')" title="Texto Gradiente Aurora" class="px-2 py-1 rounded-md n-hover font-bold text-gradient-aurora">Grad</button>
+        <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('underline-wavy')" title="Sublinhado Ondulado" class="px-2 py-1 rounded-md n-hover underline-wavy">Ondulado</button>
+        <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('mark-neon-yellow')" title="Marca-texto Pastel Amarelo" class="px-2 py-1 rounded-md n-hover"><span class="mark-neon-yellow">Realce</span></button>
+
+        <div class="w-px h-4 bg-white/10 mx-0.5 shrink-0"></div>
+
+        <!-- Text Alignment -->
+        <button onmousedown="event.preventDefault(); setFocusedBlockAlign('left')" title="Alinhar à Esquerda" class="p-1.5 rounded-md n-hover"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></button>
+        <button onmousedown="event.preventDefault(); setFocusedBlockAlign('center')" title="Centralizar" class="p-1.5 rounded-md n-hover"><i data-lucide="align-center" class="w-3.5 h-3.5"></i></button>
+        <button onmousedown="event.preventDefault(); setFocusedBlockAlign('right')" title="Alinhar à Direita" class="p-1.5 rounded-md n-hover"><i data-lucide="align-right" class="w-3.5 h-3.5"></i></button>
+        <button onmousedown="event.preventDefault(); setFocusedBlockAlign('justify')" title="Justificar" class="p-1.5 rounded-md n-hover"><i data-lucide="align-justify" class="w-3.5 h-3.5"></i></button>
+
+        <div class="w-px h-4 bg-white/10 mx-0.5 shrink-0"></div>
+
+        <!-- Letter Spacing (Tracking) & Line Height -->
+        <select onchange="setFocusedBlockTracking(this.value)" title="Espaçamento entre letras (Tracking)"
+                class="px-1.5 py-1 rounded-md border n-border n-bg-main outline-none text-[10.5px] cursor-pointer">
+          <option value="normal">Tracking: Normal</option>
+          <option value="-0.025em">Tracking: Apertado</option>
+          <option value="0.06em">Tracking: Amplo</option>
+          <option value="0.14em">Tracking: Editorial</option>
+        </select>
+
+        <select onchange="setFocusedBlockLineHeight(this.value)" title="Altura de linha (Line-height)"
+                class="px-1.5 py-1 rounded-md border n-border n-bg-main outline-none text-[10.5px] cursor-pointer">
+          <option value="1.5">Linha: 1.5</option>
+          <option value="1.2">Linha: 1.2</option>
+          <option value="1.8">Linha: 1.8</option>
+          <option value="2.1">Linha: 2.1</option>
+        </select>
+
+        <div class="w-px h-4 bg-white/10 mx-0.5 shrink-0"></div>
+
+        <!-- Case Transform & Indent -->
+        <button onmousedown="event.preventDefault(); transformSelectionCase('upper')" title="MAIÚSCULAS" class="px-1.5 py-1 rounded-md n-hover font-mono text-[10px]">AA</button>
+        <button onmousedown="event.preventDefault(); transformSelectionCase('lower')" title="minúsculas" class="px-1.5 py-1 rounded-md n-hover font-mono text-[10px]">aa</button>
+        <button onmousedown="event.preventDefault(); transformSelectionCase('title')" title="Capitalizar Palavras" class="px-1.5 py-1 rounded-md n-hover font-mono text-[10px]">Aa</button>
+        <button onmousedown="event.preventDefault(); adjustFocusedBlockIndent(1)" title="Aumentar Recuo" class="p-1.5 rounded-md n-hover"><i data-lucide="indent-increase" class="w-3.5 h-3.5"></i></button>
+        <button onmousedown="event.preventDefault(); adjustFocusedBlockIndent(-1)" title="Diminuir Recuo" class="p-1.5 rounded-md n-hover"><i data-lucide="indent-decrease" class="w-3.5 h-3.5"></i></button>
+
+        <div class="w-px h-4 bg-white/10 mx-0.5 shrink-0"></div>
+
+        <!-- Block Card Style & Clear Formatting -->
+        <button onmousedown="event.preventDefault(); cycleFocusedBlockDecoration()" title="Alternar Moldura do Bloco (Vidro / Borda / Contorno)" class="px-2 py-1 rounded-md border n-border n-hover flex items-center gap-1">
+          <i data-lucide="square" class="w-3 h-3 n-accent-text"></i> Moldura
+        </button>
+        <button onmousedown="event.preventDefault(); execFormat('removeFormat')" title="Limpar Formatação" class="p-1.5 rounded-md n-hover text-rose-400">
+          <i data-lucide="remove-formatting" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- =======================================================================
+           4. IN-PAGE FIND & REPLACE BAR (Ctrl+H)
+      ======================================================================== -->
+      <div id="find-replace-bar" class="hidden border-b n-border n-bg-card px-4 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs z-10 animate-pop">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <i data-lucide="search" class="w-3.5 h-3.5 n-text-muted"></i>
+          <input id="page-find-input" type="text" oninput="highlightPageSearch(this.value)" placeholder="Localizar na página..." class="px-2.5 py-1 rounded-md border n-border n-bg-main outline-none w-44" />
+          <i data-lucide="arrow-right" class="w-3 h-3 n-text-muted"></i>
+          <input id="page-replace-input" type="text" placeholder="Substituir por..." class="px-2.5 py-1 rounded-md border n-border n-bg-main outline-none w-44" />
+          <button onclick="executePageReplaceAll()" class="px-2.5 py-1 rounded-md n-accent-bg text-neutral-950 font-bold">Substituir Tudo</button>
+          <span id="page-find-stats" class="text-[11px] n-text-muted ml-1"></span>
+        </div>
+        <button onclick="toggleFindReplaceBar(false)" class="p-1 rounded n-hover n-text-sec"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+
+      <!-- MAIN BODY + RIGHT DRAWER -->
+      <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- SCROLLABLE VIEWPORT -->
+        <main id="document-scroller" class="flex-1 overflow-y-auto overflow-x-hidden select-text relative">
+
+          <!-- Modo TDAH / Foco: menu flutuante criado por JS (#zen-root) -->
+
+          <!-- ===============================================================
+               TELA DE INÍCIO ULTRA-COMPACTA (DASHBOARD CENTRAL)
+          ================================================================ -->
+          <section id="home-dashboard-view" class="hidden mx-auto w-full wxh">
+  <header>
+    <div id="home-date-badge" class="wxh-date"></div>
+    <h1 id="home-greeting-title" class="wxh-title"></h1>
+  </header>
+  <div class="wxh-cap">
+    <input id="home-quick-note" type="text" autocomplete="off" onkeydown="if(event.key==='Enter')captureFromHome()" placeholder="O que você quer registrar agora?">
+    <select id="home-quick-type" class="hidden"><option value="paragraph">Nota</option><option value="todo">Tarefa</option><option value="callout">Destaque</option></select>
+    <button class="wxh-ic" onclick="wxVoice()" title="Ditar por voz (Ctrl H)" aria-label="Ditar por voz"><i data-lucide="mic" class="w-4 h-4"></i></button>
+    <button class="wxh-go" onclick="captureFromHome()">Salvar</button>
+  </div>
+  <div class="wxh-types">
+    <button class="wxh-chip on" data-t="paragraph" onclick="wxHomeType('paragraph')">Nota</button>
+    <button class="wxh-chip" data-t="todo" onclick="wxHomeType('todo')">Tarefa</button>
+    <button class="wxh-chip" data-t="callout" onclick="wxHomeType('callout')">Destaque</button>
+  </div>
+  <nav class="wxh-acts" aria-label="Ações rápidas">
+    <button class="wxh-act" onclick="createNewPage(null)"><i data-lucide="file-plus" class="w-4 h-4"></i>Nova página</button>
+    <button class="wxh-act" onclick="wxVoice()"><i data-lucide="mic" class="w-4 h-4"></i>Ditar</button>
+    <button class="wxh-act" onclick="openTemplatesModal()"><i data-lucide="layout-template" class="w-4 h-4"></i>Modelos</button>
+    <button class="wxh-act" onclick="openQuickFind()"><i data-lucide="search" class="w-4 h-4"></i>Buscar</button>
+    <button class="wxh-act" onclick="openToolsHub()"><i data-lucide="wrench" class="w-4 h-4"></i>Ferramentas</button>
+    <button class="wxh-act" onclick="toggleAssistantHub(true)"><i data-lucide="bot" class="w-4 h-4"></i>Assistente</button>
+  </nav>
+  <div id="wxh-continue"></div>
+  <div class="wxh-cols">
+    <div><div class="wxh-h"><span>Recentes</span></div><div id="home-recent-pages"></div></div>
+    <div><div class="wxh-h"><span>Tarefas pendentes</span><span id="wxh-todo-n"></span></div><div id="home-pending-todos"></div></div>
+  </div>
+  <div class="wxh-fold"><div class="wxh-h"><span>Pastas</span><button onclick="openCreateFolderModal()" class="n-accent-text">Nova pasta</button></div><div id="home-folders-grid" class="flex flex-wrap gap-1.5"></div></div>
+  <footer class="wxh-foot">
+    <span id="home-stats-summary"></span>
+    <span><kbd>Ctrl K</kbd> buscar</span><span><kbd>Ctrl H</kbd> ditar</span><span><kbd>Ctrl N</kbd> nova página</span><span><kbd>Ctrl /</kbd> ferramentas</span>
+  </footer>
+</section>
+
+          <!-- ===============================================================
+               PAGE DOCUMENT EDITOR VIEWPORT (MINIMALIST LUXURY)
+          ================================================================ -->
+          <div id="document-editor-view">
+            <!-- PAGE COVER BANNER -->
+            <div id="page-cover-container" class="hidden relative w-full h-36 md:h-44 group overflow-hidden border-b n-border adhd-hide">
+              <div id="page-cover-visual" class="w-full h-full bg-cover bg-center transition-all duration-150" style="background-position: 50% 50%;"></div>
+              <div class="absolute bottom-2.5 right-4 opacity-0 group-hover:opacity-100 transition flex items-center gap-1.5 bg-black/75 backdrop-blur-md text-white text-[11px] px-2.5 py-1 rounded-lg shadow border border-white/10">
+                <button onclick="openCoverGallery()" class="hover:underline">Alterar capa</button>
+                <span class="opacity-40">|</span>
+                <button onclick="repositionCover(-10)" title="Subir">↑</button>
+                <button onclick="repositionCover(10)" title="Descer">↓</button>
+                <span class="opacity-40">|</span>
+                <button onclick="removeCover()" class="hover:text-rose-300">Remover</button>
+              </div>
+            </div>
+
+            <!-- COMPACT PAGE CONTENT CONTAINER -->
+            <div id="page-content-wrapper" class="mx-auto px-5 sm:px-10 md:px-14 pb-32 pt-6 max-w-[860px] transition-all duration-150">
+
+              <!-- Page Icon (Size, Color, Frame, Stroke & Rotation Customizable) -->
+              <div class="group relative mb-4">
+                <div id="page-icon-wrapper" class="hidden mb-2 inline-flex items-center gap-2 relative">
+                  <button id="page-icon-btn" onclick="openEmojiPicker(event, 'page')" title="Personalizar Ícone (Tamanho, Cor, Moldura, Variações & Upload)"
+                          class="inline-flex items-center justify-center hover:bg-white/5 p-1.5 rounded-2xl transition select-none"></button>
+                  <button onclick="openEmojiPicker(event, 'page')" class="opacity-0 group-hover:opacity-100 transition px-2 py-1 rounded-lg border n-border n-bg-card text-[10.5px] n-text-sec flex items-center gap-1">
+                    <i data-lucide="sliders-horizontal" class="w-3 h-3 n-accent-text"></i> Ajustar Ícone
+                  </button>
+                </div>
+
+                <!-- Compact Minimalist Action Buttons -->
+                <div id="page-header-actions" class="flex flex-wrap items-center gap-1 text-[11px] n-text-muted mb-2 opacity-80 group-hover:opacity-100 transition select-none">
+                  <button id="btn-add-icon" onclick="openEmojiPicker(event, 'page')" class="flex items-center gap-1 px-2 py-0.5 rounded-md n-hover transition">
+                    <i data-lucide="sparkles" class="w-3 h-3"></i> Ícone
+                  </button>
+                  <button id="btn-add-cover" onclick="addDefaultCover()" class="flex items-center gap-1 px-2 py-0.5 rounded-md n-hover transition">
+                    <i data-lucide="image" class="w-3 h-3"></i> Capa
+                  </button>
+                  <button onclick="insertQuickBlockAtEnd('toc')" class="flex items-center gap-1 px-2 py-0.5 rounded-md n-hover transition">
+                    <i data-lucide="list-tree" class="w-3 h-3 n-accent-text"></i> + Índice
+                  </button>
+                  <button onclick="insertQuickBlockAtEnd('simpletable')" class="flex items-center gap-1 px-2 py-0.5 rounded-md n-hover transition">
+                    <i data-lucide="table-2" class="w-3 h-3 text-purple-400"></i> + Tabela
+                  </button>
+                  <button onclick="insertQuickBlockAtEnd('spreadsheet')" class="flex items-center gap-1 px-2 py-0.5 rounded-md n-hover transition">
+                    <i data-lucide="sheet" class="w-3 h-3 text-emerald-400"></i> + Planilha
+                  </button>
+                  <button onclick="insertQuickBlockAtEnd('code')" class="flex items-center gap-1 px-2 py-0.5 rounded-md n-hover transition">
+                    <i data-lucide="code-2" class="w-3 h-3 text-blue-400"></i> + Código
+                  </button>
+                </div>
+
+                <!-- Editable Page Title (H1) -->
+                <h1 id="page-title"
+                    contenteditable="true"
+                    data-placeholder="Sem título"
+                    oninput="handlePageTitleInput(this)"
+                    onkeydown="handlePageTitleKeydown(event)"
+                    class="text-2xl sm:text-3xl font-bold tracking-tight leading-tight outline-none break-words"></h1>
+              </div>
+
+              <!-- BLOCK-BASED EDITOR CONTAINER -->
+              <div id="blocks-container" class="space-y-1.5 mt-4 pl-7 sm:pl-9"></div>
+
+              <!-- Empty Bottom Click Area to Append Block -->
+              <div onclick="focusOrAppendLastBlock()" class="h-32 cursor-text"></div>
+            </div>
+          </div>
+        </main>
+
+        <!-- RIGHT SIDEBAR DRAWER (COMMENTS / VERSION HISTORY) -->
+        <aside id="right-drawer" class="hidden w-72 border-l n-border n-bg-sidebar flex flex-col h-full shrink-0 z-20 select-none">
+          <div class="h-10 px-3 border-b n-border flex items-center justify-between">
+            <span id="right-drawer-title" class="text-xs font-semibold">Comentários</span>
+            <button onclick="closeRightDrawer()" class="p-1 rounded-md n-hover n-text-sec">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="right-drawer-body" class="flex-1 overflow-y-auto p-2.5 space-y-2.5"></div>
+        </aside>
+
+      </div>
+
+      <!-- =======================================================================
+           ULTRA-COMPACT STATUS BAR & MINIMIZED FLOATING WINDOWS DOCK
+      ======================================================================== -->
+      <footer class="h-6 px-3 border-t n-border n-bg-sidebar flex items-center justify-between gap-2 text-[10.5px] n-text-muted shrink-0 select-none z-20">
+        <div class="flex items-center gap-3 truncate">
+          <span id="status-bar-words" class="font-mono">0 palavras • 0 caracteres</span>
+          <span class="hidden sm:inline opacity-40">|</span>
+          <span class="hidden sm:inline">Botão direito: Menu • Arrastar no vazio: Seleção múltipla • Ctrl+H: Localizar</span>
+        </div>
+        <div id="minimized-windows-dock" class="flex items-center gap-1.5 overflow-x-auto"></div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MARQUEE MULTI-BLOCK SELECTION BOX & BATCH ACTION BAR
+  ========================================================================== -->
+  <div id="marquee-selection-box" class="hidden"></div>
+
+  <div id="batch-selection-bar" class="hidden fixed bottom-9 left-1/2 -translate-x-1/2 z-50 n-bg-popup n-shadow border n-accent-border rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs select-none animate-pop">
+    <span id="batch-count-label" class="font-bold n-accent-text">0 blocos</span>
+    <div class="w-px h-4 bg-white/15"></div>
+    <button onclick="batchTransformBlocks('todo')" class="px-2 py-1 rounded-md n-hover flex items-center gap-1"><i data-lucide="check-square" class="w-3.5 h-3.5 text-emerald-400"></i> Tarefas</button>
+    <button onclick="batchDuplicateBlocks()" class="px-2 py-1 rounded-md n-hover flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Duplicar</button>
+    <button onclick="batchColorBlocks('blue')" class="px-2 py-1 rounded-md n-hover text-blue-400 font-semibold">Destacar</button>
+    <button onclick="batchDeleteBlocks()" class="px-2 py-1 rounded-md n-hover text-rose-400 flex items-center gap-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir</button>
+    <button onclick="clearBlockSelection()" class="p-1 rounded-md n-hover n-text-muted" title="Limpar seleção">✕</button>
+  </div>
+
+  <!-- =========================================================================
+       FLOATING ASSISTANT ORB (DRAGGABLE & TRANSLUCENT WHEN IDLE)
+  ========================================================================== -->
+  <div id="assistant-orb"
+       style="right: 22px; bottom: 38px;"
+       class="fixed z-40 rounded-full n-bg-popup border n-border-strong shadow-2xl flex items-center gap-1.5 px-3 py-2 cursor-grab active:cursor-grabbing select-none">
+    <div class="w-6 h-6 rounded-full n-accent-bg text-neutral-950 flex items-center justify-center shrink-0">
+      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+    </div>
+    <span class="text-xs font-bold tracking-tight pr-0.5">Assistente</span>
+    <span id="orb-plugin-count" class="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-white/10 n-text-sec">4</span>
+  </div>
+
+  <!-- =========================================================================
+       FLOATING ASSISTANT & PLUGIN STUDIO HUB POPOVER
+  ========================================================================== -->
+  <div id="assistant-hub-panel" class="hidden fixed z-50 w-[400px] max-w-[95vw] n-bg-popup n-shadow border n-border-strong rounded-2xl overflow-hidden animate-pop text-xs select-none"
+       style="right: 22px; bottom: 86px;">
+    <div class="px-3.5 py-2.5 border-b n-border n-bg-sidebar flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded-lg n-accent-bg text-neutral-950 flex items-center justify-center">
+          <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+        </span>
+        <div>
+          <div class="font-bold text-xs">Assistente Studio & Plugins</div>
+          <div class="text-[10px] n-text-muted">Ferramentas HTML/CSS/JS/Canvas & IA Contextual</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1">
+        <button onclick="openPluginCreatorModal()" class="px-2 py-1 rounded-md n-accent-bg text-neutral-950 font-bold text-[11px] flex items-center gap-1">
+          <i data-lucide="plus" class="w-3 h-3"></i> Criar Plugin
+        </button>
+        <button onclick="toggleAssistantHub(false)" class="p-1 rounded-md n-hover n-text-sec">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="px-3 pt-2 border-b n-border flex items-center gap-1 text-[11px]">
+      <button onclick="switchAssistantTab('plugins')" id="ast-tab-plugins" class="px-2.5 py-1.5 border-b-2 n-accent-border font-bold n-text">🧩 Meus Plugins</button>
+      <button onclick="switchAssistantTab('ai')" id="ast-tab-ai" class="px-2.5 py-1.5 border-b-2 border-transparent n-text-sec n-hover">⚡ Ações Rápidas</button>
+      <button onclick="switchAssistantTab('windows')" id="ast-tab-windows" class="px-2.5 py-1.5 border-b-2 border-transparent n-text-sec n-hover">🪟 Janelas (<span id="ast-win-count">0</span>)</button>
+    </div>
+
+    <div id="assistant-hub-body" class="p-3 max-h-[380px] overflow-y-auto space-y-2"></div>
+  </div>
+
+  <!-- =========================================================================
+       CONTAINER FOR ALL FLOATING RESIZABLE PLUGIN WINDOWS
+  ========================================================================== -->
+  <div id="floating-windows-layer"></div>
+
+  <!-- =========================================================================
+       UNIVERSAL RIGHT-CLICK CONTEXT MENU
+  ========================================================================== -->
+  <div id="universal-context-menu" class="hidden fixed z-50 w-56 n-bg-popup n-shadow border n-border-strong rounded-xl p-1 text-[11.5px] select-none animate-pop"></div>
+
+  <!-- =========================================================================
+       FLOATING SELECTION TOOLBAR (PREMIUM TEXT STYLING POPOVER)
+  ========================================================================== -->
+  <div id="selection-toolbar" class="hidden fixed z-50 n-bg-popup n-shadow border n-border-strong rounded-xl px-1.5 py-1 flex items-center gap-0.5 text-xs select-none animate-pop">
+    <select onchange="applyRibbonFontFamily(this.value)" title="Fonte do trecho" class="px-1.5 py-0.5 rounded bg-transparent n-hover outline-none text-[11px] font-medium cursor-pointer">
+      <option value="Inter">Inter</option>
+      <option value="Plus Jakarta Sans">Jakarta</option>
+      <option value="Merriweather">Serif</option>
+      <option value="Playfair Display">Display</option>
+      <option value="JetBrains Mono">Mono</option>
+      <option value="Caveat">Script</option>
+    </select>
+    <div class="w-px h-3.5 bg-white/15 mx-0.5"></div>
+    <button onmousedown="event.preventDefault(); execFormat('bold')" title="Negrito (Ctrl+B)" class="px-2 py-0.5 rounded n-hover font-bold">B</button>
+    <button onmousedown="event.preventDefault(); execFormat('italic')" title="Itálico (Ctrl+I)" class="px-2 py-0.5 rounded n-hover italic font-serif">I</button>
+    <button onmousedown="event.preventDefault(); execFormat('underline')" title="Sublinhado (Ctrl+U)" class="px-2 py-0.5 rounded n-hover underline">U</button>
+    <button onmousedown="event.preventDefault(); execFormat('strikeThrough')" title="Tachado" class="px-2 py-0.5 rounded n-hover line-through">S</button>
+    <button onmousedown="event.preventDefault(); wrapSelectionCode()" title="Código inline" class="px-2 py-0.5 rounded n-hover font-mono text-rose-400">&lt;/&gt;</button>
+    <button onmousedown="event.preventDefault(); promptSelectionLink()" title="Adicionar Link" class="px-2 py-0.5 rounded n-hover flex items-center gap-1">
+      <i data-lucide="link" class="w-3 h-3"></i>
+    </button>
+    <div class="w-px h-3.5 bg-white/15 mx-0.5"></div>
+    <div class="relative">
+      <button onmousedown="event.preventDefault(); toggleToolbarColorMenu(event)" title="Cor, Realce & Efeitos" class="px-2 py-0.5 rounded n-hover flex items-center gap-0.5 font-semibold">
+        <span class="n-accent-text">A</span>
+        <i data-lucide="chevron-down" class="w-3 h-3"></i>
+      </button>
+      <div id="toolbar-color-menu" class="hidden absolute left-0 top-7 w-60 max-h-[70vh] overflow-y-auto n-bg-popup n-shadow border n-border-strong rounded-xl p-2 z-50 space-y-2">
+        <div>
+          <div class="text-[9.5px] font-semibold n-text-muted mb-1">COR DO TEXTO</div>
+          <div class="grid grid-cols-5 gap-1" id="toolbar-text-colors"></div>
+        </div>
+        <div>
+          <div class="text-[9.5px] font-semibold n-text-muted mb-1">FUNDO / MARCA-TEXTO</div>
+          <div class="grid grid-cols-5 gap-1" id="toolbar-bg-colors"></div>
+        </div>
+        <div class="border-t n-border pt-1.5">
+          <div class="text-[9.5px] font-semibold n-text-muted mb-1">EFEITOS ESPECIAIS</div>
+          <div class="grid grid-cols-3 gap-1 text-[10px]">
+            <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('text-gradient-aurora')" class="py-1 rounded border n-border n-hover text-gradient-aurora">Aurora</button>
+            <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('text-gradient-emerald')" class="py-1 rounded border n-border n-hover text-gradient-emerald">Esmeralda</button>
+            <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('text-gradient-gold')" class="py-1 rounded border n-border n-hover text-gradient-gold">Ouro</button>
+            <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('underline-wavy')" class="py-1 rounded border n-border n-hover underline-wavy">Ondulado</button>
+            <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('underline-dotted')" class="py-1 rounded border n-border n-hover underline-dotted">Pontilhado</button>
+            <button onmousedown="event.preventDefault(); wrapSelectionSpanClass('underline-double')" class="py-1 rounded border n-border n-hover underline-double">Duplo</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('text-gradient-sunset')" class="py-1 rounded border n-border n-hover text-gradient-sunset">Pôr do sol</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('text-gradient-ocean')" class="py-1 rounded border n-border n-hover text-gradient-ocean">Oceano</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-neon')" class="py-1 rounded border n-border n-hover fx-neon">Neon</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-shadow')" class="py-1 rounded border n-border n-hover fx-shadow">Sombra</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-outline')" class="py-1 rounded border n-border n-hover fx-outline">Contorno</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-marker')" class="py-1 rounded border n-border n-hover fx-marker">Marca-texto</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-spoiler')" class="py-1 rounded border n-border n-hover fx-spoiler">Spoiler</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-caps')" class="py-1 rounded border n-border n-hover fx-caps">Versalete</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-wide')" class="py-1 rounded border n-border n-hover fx-wide">Espaçado</button><button onmousedown="event.preventDefault(); wrapSelectionSpanClass('fx-glow')" class="py-1 rounded border n-border n-hover fx-glow">Brilho</button><button onmousedown="event.preventDefault(); clearSelectionFormatting()" class="col-span-3 py-1 rounded border border-rose-400/40 text-rose-400 n-hover">Limpar todos os efeitos</button><button onmousedown="event.preventDefault(); openFxStudio()" class="col-span-3 py-1 rounded border n-border n-hover n-accent-text">✦ Estúdio de efeitos…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="w-px h-3.5 bg-white/15 mx-0.5"></div>
+    <button onmousedown="event.preventDefault(); clearSelectionFormatting()" title="Limpar formatação do trecho (Ctrl+Espaço)" class="px-2 py-0.5 rounded n-hover text-rose-400 text-[11px] font-medium">Limpar</button>
+    <button onmousedown="event.preventDefault(); addCommentFromSelection()" class="px-2 py-0.5 rounded n-hover flex items-center gap-1 n-text-sec">
+      <i data-lucide="message-square" class="w-3 h-3"></i>
+    </button>
+  </div>
+
+  <!-- =========================================================================
+       SLASH COMMAND PALETTE (/)
+  ========================================================================== -->
+  <div id="slash-menu" class="hidden fixed z-50 w-76 max-h-80 overflow-y-auto n-bg-popup n-shadow border n-border-strong rounded-xl p-1 text-xs select-none animate-pop">
+    <div class="px-2 py-1 text-[9.5px] font-semibold uppercase tracking-wider n-text-muted">Inserir Bloco</div>
+    <div id="slash-menu-list" class="space-y-0.5 mt-0.5"></div>
+  </div>
+
+  <!-- =========================================================================
+       ICON STUDIO POPOVER: TAMANHO, COR, MOLDURA, TRAÇO, ANIMAIS, GEOMETRIA & UPLOAD
+  ========================================================================== -->
+  <div id="emoji-picker" onclick="event.stopPropagation()" class="hidden fixed z-50 w-[390px] max-w-[96vw] n-bg-popup n-shadow border n-border-strong rounded-2xl p-3 text-xs select-none animate-pop space-y-2.5">
+    <!-- Top Tabs -->
+    <div class="flex items-center justify-between gap-1">
+      <div class="flex items-center gap-0.5 bg-black/25 p-0.5 rounded-lg text-[10.5px] overflow-x-auto">
+        <button onclick="switchPickerTab('nature')" id="ptab-nature" class="px-2 py-1 rounded-md n-accent-bg text-neutral-950 font-bold">🌿 Natureza</button>
+        <button onclick="switchPickerTab('symbols')" id="ptab-symbols" class="px-2 py-1 rounded-md n-text-sec n-hover">✦ Símbolos</button>
+        <button onclick="switchPickerTab('icons')" id="ptab-icons" class="px-2 py-1 rounded-md n-text-sec n-hover">Ícones</button>
+        <button onclick="switchPickerTab('emoji')" id="ptab-emoji" class="px-2 py-1 rounded-md n-text-sec n-hover">Emojis</button>
+        <button onclick="switchPickerTab('upload')" id="ptab-upload" class="px-2 py-1 rounded-md n-text-sec n-hover">Upload</button>
+      </div>
+      <button onclick="removeCurrentEmoji()" class="text-[10.5px] text-rose-400 hover:underline px-1 shrink-0">Limpar</button>
+    </div>
+
+    <div id="icon-style-studio" class="rounded-xl border n-border n-bg-card p-2.5 space-y-2">
+      <div class="flex items-center justify-between"><span class="ic-lbl" style="width:auto">Aparência do ícone</span><button onclick="resetIconStyle()" class="ic-chip">Redefinir</button></div>
+      <div class="ic-row"><span class="ic-lbl">Tamanho</span><input id="icon-size-slider" type="range" min="18" max="96" oninput="updateTargetIconStyle('size',Number(this.value))" class="ic-rng"><span id="icon-size-readout" class="ic-val">44px</span></div>
+      <div class="flex gap-1 pl-[62px]"><button onclick="updateTargetIconStyle('size',24)" class="ic-chip">P</button><button onclick="updateTargetIconStyle('size',40)" class="ic-chip">M</button><button onclick="updateTargetIconStyle('size',56)" class="ic-chip">G</button><button onclick="updateTargetIconStyle('size',76)" class="ic-chip">XL</button></div>
+      <div class="ic-row"><span class="ic-lbl">Traço</span><input id="icon-stroke-select" type="range" min="0.8" max="3" step="0.1" oninput="updateTargetIconStyle('stroke',Number(this.value))" class="ic-rng"><span id="icon-stroke-readout" class="ic-val">1.6</span></div>
+      <div class="ic-row"><span class="ic-lbl">Opacidade</span><input id="icon-opacity-slider" type="range" min="20" max="100" oninput="updateTargetIconStyle('opacity',this.value/100)" class="ic-rng"><span id="icon-opacity-readout" class="ic-val">100%</span></div>
+      <div class="ic-row"><span class="ic-lbl">Rotação</span><input id="icon-rotate-slider" type="range" min="-180" max="180" step="15" oninput="updateTargetIconStyle('rotate',Number(this.value))" class="ic-rng"><span id="icon-rotate-readout" class="ic-val">0°</span></div>
+      <div class="ic-row"><span class="ic-lbl">Cor</span><div id="icon-swatches" class="flex flex-wrap gap-1 flex-1"></div><input id="icon-color-picker" type="color" value="#60A5FA" oninput="updateTargetIconStyle('color',this.value)" title="Cor personalizada" class="cs-clr"></div>
+      <div><span class="ic-lbl" style="width:auto">Moldura</span><div id="icon-frame-chips" class="flex flex-wrap gap-1 mt-1"></div></div>
+      <label class="ic-row ic-lbl" style="width:auto;cursor:pointer"><input id="icon-glow-toggle" type="checkbox" onchange="updateTargetIconStyle('shadow',this.checked)"> Brilho suave</label>
+    </div>
+
+    <!-- Search Input -->
+    <div id="picker-search-wrap">
+      <input id="picker-search" type="text" oninput="filterIconSymbolPicker(this.value)"
+             placeholder="Buscar animal, planta, símbolo, ícone (ex: cisne, mandala, prisma)..."
+             class="w-full px-2.5 py-1.5 mb-1 rounded-lg border n-border n-bg-sidebar text-[11px] outline-none focus:n-accent-border" />
+      <div id="picker-meta" class="text-[9.5px] n-text-muted mb-1 flex justify-between px-0.5"></div>
+    </div>
+
+    <!-- Grid -->
+    <div id="emoji-grid" class="max-h-52 overflow-y-auto"></div>
+  </div>
+
+  <!-- =========================================================================
+       MODALS BACKDROP
+  ========================================================================== -->
+  <div id="modal-backdrop" onclick="closeAllModals()" class="hidden fixed inset-0 bg-black/60 backdrop-blur-[3px] z-50 flex items-start justify-center pt-10 px-4 overflow-y-auto">
+    <div id="modal-box" onclick="event.stopPropagation()" class="w-full max-w-3xl n-bg-popup n-shadow border n-border-strong rounded-2xl overflow-hidden animate-pop mb-10"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="hidden fixed bottom-9 right-5 z-50 n-bg-popup border n-border-strong n-text text-[11.5px] font-medium px-3.5 py-2 rounded-xl shadow-2xl flex items-center gap-1.5">
+    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+    <span id="toast-msg">Salvo</span>
+  </div>
+  <div id="worx-react-root"></div>
+  <script src="/worx-core.js"></script>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

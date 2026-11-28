@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@source "../index.html";
+@source "../public/worx-core.js";
+@import "./worx-legacy.css";
+
+/* Additional subtle styling for WorxStudios Cloud, Profile, Cursors & Compact Chat */
+.wx-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes wxCursorPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.wx-live-dot {
+  animation: wxCursorPulse 2s ease-in-out infinite;
+}
